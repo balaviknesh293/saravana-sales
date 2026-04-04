@@ -1,0 +1,7 @@
+node_modules
+data
+runtime-data
+local-data
+*.log
+service-account.json
+service-account.json
