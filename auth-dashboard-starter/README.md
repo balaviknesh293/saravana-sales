@@ -1,0 +1,144 @@
+# Saravana Blue Metals - Sales & Accounting Management System
+
+Production-ready mini ERP for **Saravana Blue Metals** using:
+- Frontend: React + Tailwind CSS
+- Backend: Node.js + Express
+- Database: Google Sheets API (with local fallback for offline/dev)
+- Auth: JWT (Admin role, extensible)
+
+## Features
+- Admin login (JWT + bcrypt-compatible password hash)
+- Dashboard analytics (daily revenue, total sales, outstanding balance)
+- Customer CRUD
+- Vehicle CRUD
+- Material CRUD
+- Sales entry with auto-calculations
+- Nullable GST support
+- Ledger with credit/debit tracking
+- Payment recording
+- Daily/Weekly/Monthly reports
+- Export report to Excel (CSV) and PDF (print-ready)
+- Search/filter/pagination tables
+- Dark mode
+- Mobile responsive sidebar layout
+- Access page with storage status + local-to-Google sync
+
+## Google Sheets Setup
+
+1. Create a Google Cloud project.
+2. Enable **Google Sheets API**.
+3. Create a **Service Account** and download JSON key.
+4. Create a spreadsheet and copy Spreadsheet ID from URL.
+5. Share the spreadsheet with service account email (Editor access).
+6. Configure backend env:
+- `GOOGLE_SHEETS_SPREADSHEET_ID=...`
+- `GOOGLE_SERVICE_ACCOUNT_FILE=service-account.json` (or `GOOGLE_SERVICE_ACCOUNT_JSON=...`)
+- `USE_LOCAL_STORE=false`
+
+On first run, backend auto-creates/initializes sheets:
+- `Customers`
+- `Vehicles`
+- `Materials`
+- `Sales`
+- `Ledger`
+
+For local development without Google credentials:
+- set `USE_LOCAL_STORE=true`
+- data persists in `backend/src/data/localSheets.json`
+
+## Environment Variables
+
+### backend/.env
+
+```env
+PORT=5000
+FRONTEND_URL=http://localhost:5173
+JWT_SECRET=replace_with_strong_secret
+JWT_EXPIRES_IN=1d
+
+ADMIN_EMAIL=admin@saravanabluemetals.com
+ADMIN_PASSWORD_HASH=
+ADMIN_PASSWORD=Admin@123
+
+GOOGLE_SHEETS_SPREADSHEET_ID=your_spreadsheet_id
+GOOGLE_SERVICE_ACCOUNT_FILE=service-account.json
+GOOGLE_SERVICE_ACCOUNT_JSON=
+USE_LOCAL_STORE=true
+```
+
+### frontend/.env
+
+```env
+VITE_API_URL=http://localhost:5000
+```
+
+## Install & Run
+
+```bash
+npm run install:all
+npm run dev
+```
+
+- Frontend: `http://localhost:5173`
+- Backend: `http://localhost:5000`
+
+## API Endpoints
+
+### Auth
+- `POST /api/login`
+- `POST /api/auth/login`
+- `GET /api/auth/me`
+
+### Customers
+- `GET /api/customers`
+- `POST /api/customers`
+- `PUT /api/customers/:customerId`
+- `DELETE /api/customers/:customerId`
+
+### Vehicles
+- `GET /api/vehicles`
+- `POST /api/vehicles`
+- `PUT /api/vehicles/:vehicleId`
+- `DELETE /api/vehicles/:vehicleId`
+
+### Materials
+- `GET /api/materials`
+- `POST /api/materials`
+- `PUT /api/materials/:materialId`
+- `DELETE /api/materials/:materialId`
+
+### Sales
+- `POST /api/sales`
+- `GET /api/sales`
+- `GET /api/sales/:date`
+
+### Ledger
+- `POST /api/payment`
+- `GET /api/ledger/:customerId`
+
+### Reports
+- `GET /api/reports/daily?date=YYYY-MM-DD`
+- `GET /api/reports/weekly?date=YYYY-MM-DD`
+- `GET /api/reports/monthly?date=YYYY-MM-DD`
+
+### Dashboard
+- `GET /api/dashboard/summary`
+
+### System / Storage
+- `GET /api/system/storage-status`
+- `POST /api/system/sync-local-to-google`
+
+## GST Logic
+- GST field is optional and nullable.
+- Empty GST is handled safely as `null`/`0` for total calculations.
+- `Amount = Quantity * Rate`
+- `Total = Amount + GST(if provided)`
+
+## Ledger Logic
+- Each sale creates a **credit** ledger entry.
+- Each payment creates a **debit** ledger entry.
+- `New Balance = Old Balance + Credit - Debit`
+
+## Notes
+- For production, use `ADMIN_PASSWORD_HASH` instead of plain password.
+- Access page lets you verify Google connectivity and sync local data to Sheets.
